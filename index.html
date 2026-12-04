@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>HiBy Итоги - статистика прослушивания</title>
+</head>
+<body>
+
+<!-- ============ welcome ============ -->
+<section id="welcome">
+  <div class="wcard">
+    <div class="wicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></div>
+    <div class="brand">HiBy Итоги</div>
+    <div class="wsub">Личная «Wrapped»-статистика для плеера <b>HiBy R1</b>.
+      Подключи плеер по USB - сайт сам найдёт <b>most_played.db</b>, сопоставит треки и обложки с файлами на диске,
+      посчитает статистику и позволит слушать музыку прямо здесь. Всё считается локально, в браузере.</div>
+    <div id="dropzone">Перетащи сюда <b>most_played.db</b> из папки <b>.temp</b><br>
+      <span style="font-size:13px">или несколько снимков сразу (most_played_2026.db, .sqlite, .json)</span></div>
+    <div class="wrow">
+      <button class="btn btn-primary" id="btn-player">Подключить плеер</button>
+      <button class="btn" id="btn-pick-db">Выбрать файл БД</button>
+      <button class="btn" id="btn-music-folder">Папка с музыкой</button>
+    </div>
+    <div class="smallnote">«Подключить плеер» работает в Chrome и Edge на ПК: выбери диск плеера (например F:) - путь из БД
+      (<b>a:\…</b>) сопоставится с реальными файлами автоматически, буква диска не важна. Обложки достаются из FLAC/MP3/M4A-тегов
+      или из cover.jpg рядом с треком. В Firefox и на телефоне используй «Выбрать файл БД» + «Папка с музыкой».</div>
+    <div id="welcome-msg" role="status"></div>
+  </div>
+</section>
+
+<!-- ============ app ============ -->
+<div id="app">
+  <header>
+    <span class="brand">HiBy Итоги</span>
+    <span id="usb-chip" class="chip" style="display:none"></span>
+    <select id="view-select" title="Какой срез статистики смотреть"></select>
+    <span class="spacer"></span>
+    <button class="btn sm" id="btn-player-refresh" style="display:none" title="Перечитать БД и файлы подключённого плеера">Обновить</button>
+    <button class="btn sm" id="btn-player-disconnect" style="display:none" title="Отключить плеер; статистика останется на экране">Отключить</button>
+    <button class="btn sm" id="btn-player-connect" style="display:none" title="Снова подключить плеер">Подключить плеер</button>
+    <button class="btn sm" id="btn-slides">Слайды</button>
+    <button class="btn sm" id="btn-dash">Статистика</button>
+  </header>
+
+  <div id="slides-wrap">
+    <div id="segbar"></div>
+    <div id="slide-box"></div>
+    <div class="slide-nav left" title="Назад">‹</div>
+    <div class="slide-nav right" title="Вперёд">›</div>
+    <div class="slide-hint">нажми / листай / пробел - стрелки тоже работают · Esc - закрыть</div>
+    <div class="slides-tools">
+      <button class="preview-toggle" id="preview-toggle" title="Звук на слайде" aria-label="Звук на слайде" style="display:none"></button>
+      <button class="slides-close" id="slides-close" title="Закрыть слайды (Esc)" aria-label="Закрыть слайды"></button>
+    </div>
+  </div>
+
+  <div id="dash-wrap">
+    <div class="tabs" id="tabbar">
+      <button class="tabbtn on" data-tab="overview">Обзор</button>
+      <button class="tabbtn" data-tab="artists">Исполнители</button>
+      <button class="tabbtn" data-tab="albums">Альбомы</button>
+      <button class="tabbtn" data-tab="tracks">Треки</button>
+      <button class="tabbtn" data-tab="years">Годы релизов</button>
+      <button class="tabbtn" data-tab="compare" style="display:none">Сравнение</button>
+      <button class="tabbtn" data-tab="snaps">Снимки</button>
+      <button class="tabbtn" data-tab="about">О данных</button>
+    </div>
+    <div class="tabpane" id="tab-overview"></div>
+    <div class="tabpane" id="tab-artists"></div>
+    <div class="tabpane" id="tab-albums"></div>
+    <div class="tabpane" id="tab-tracks"></div>
+    <div class="tabpane" id="tab-years"></div>
+    <div class="tabpane" id="tab-compare" style="display:none"></div>
+    <div class="tabpane" id="tab-snaps" style="display:none"></div>
+    <div class="tabpane" id="tab-about" style="display:none"></div>
+  </div>
+
+  <div id="playerbar">
+    <div class="pb-track">
+      <img id="pb-cover" alt="">
+      <div id="pb-meta"><div id="pb-title"></div><div id="pb-artist"></div></div>
+    </div>
+    <div class="pb-center">
+      <button class="pbtn" id="pb-prev" title="Предыдущий" aria-label="Предыдущий"></button>
+      <button class="pbtn" id="pb-play" title="Пуск / пауза" aria-label="Пуск / пауза"></button>
+      <button class="pbtn" id="pb-next" title="Следующий" aria-label="Следующий"></button>
+      <span id="pb-cur">0:00</span>
+      <input type="range" id="pb-seek" min="0" max="1000" value="0" aria-label="Перемотка">
+      <span id="pb-dur">0:00</span>
+    </div>
+    <div class="pb-side">
+      <span class="pb-vol-icon" aria-hidden="true"></span>
+      <input type="range" id="pb-vol" min="0" max="100" value="100" title="Громкость" aria-label="Громкость">
+      <button id="pb-close" title="Закрыть плеер" aria-label="Закрыть плеер"></button>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<input type="file" id="file-db" class="hiddenfile" accept=".db,.sqlite">
+<input type="file" id="file-music" class="hiddenfile" webkitdirectory multiple>
+<input type="file" id="file-import" class="hiddenfile" accept=".json">
+<input type="file" id="file-snap-db" class="hiddenfile" accept=".db,.sqlite" multiple>
+
+<script type="module" src="/src/app/main.js"></script>
+</body>
+</html>
