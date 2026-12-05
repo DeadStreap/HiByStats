@@ -1,5 +1,9 @@
 const API = '/api/snapshots';
 
+function canUseApi() {
+  return typeof location !== 'undefined' && /^https?:$/.test(location.protocol);
+}
+
 async function readJson(res) {
   const type = res.headers.get('content-type') || '';
   if (!type.includes('application/json')) return null;
@@ -7,6 +11,7 @@ async function readJson(res) {
 }
 
 export async function listSystemSnapshots() {
+  if (!canUseApi()) return null;
   try {
     const res = await fetch(API, {
       headers: { accept: 'application/json' },
@@ -22,6 +27,7 @@ export async function listSystemSnapshots() {
 }
 
 export async function readSystemSnapshot(snapshot) {
+  if (!canUseApi()) throw new Error('Папка SnapshotDb недоступна');
   const name = snapshot && snapshot.fileName;
   if (!name) throw new Error('В снимке нет имени файла');
   const res = await fetch(API + '/file?name=' + encodeURIComponent(name), { cache: 'no-store' });
@@ -30,6 +36,7 @@ export async function readSystemSnapshot(snapshot) {
 }
 
 export async function saveSystemSnapshot({ buffer, label, date, summary, hash }) {
+  if (!canUseApi()) throw new Error('Папка SnapshotDb недоступна');
   const params = new URLSearchParams();
   if (label) params.set('label', label);
   if (date) params.set('date', date);
@@ -49,6 +56,7 @@ export async function saveSystemSnapshot({ buffer, label, date, summary, hash })
 }
 
 export async function deleteSystemSnapshot(snapshot) {
+  if (!canUseApi()) return false;
   const name = snapshot && snapshot.fileName;
   if (!name) return false;
   const res = await fetch(API + '?name=' + encodeURIComponent(name), { method: 'DELETE' });

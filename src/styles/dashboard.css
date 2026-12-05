@@ -51,8 +51,9 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-variant-nume
 /* ---------- compare / snaps ---------- */
 .cmp-note{position:relative;background:var(--card);border-radius:14px;padding:14px 18px;color:var(--tx2);font-size:14px;line-height:1.6;margin-bottom:16px}
 .cmp-note b{color:var(--tx)}
-.cmp-note .tip-close{position:absolute;top:8px;right:10px;border:0;background:transparent;color:var(--tx2);cursor:pointer;font-size:15px;padding:6px;line-height:1}
+.cmp-note .tip-close{position:absolute;top:8px;right:10px;border:0;background:transparent;color:var(--tx2);cursor:pointer;font-size:15px;padding:6px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 .cmp-note .tip-close:hover{color:var(--tx)}
+.cmp-note .tip-close .ic{width:12px;height:12px;display:block}
 .snap-card{background:var(--card);border-radius:14px;padding:16px 18px;margin-top:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .snap-card .info{flex:1;min-width:200px}
 .snap-card .t{font-weight:600;font-size:15px}
@@ -87,6 +88,7 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-variant-nume
 .pb-center{display:flex;align-items:center;gap:8px;min-width:0}
 .pbtn{width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--tx2);cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:background .16s ease,color .16s ease,transform .16s ease}
 .pbtn:hover{color:var(--tx);background:rgba(255,255,255,.08)}
+.pbtn:focus-visible,#pb-close:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pbtn .ic{width:16px;height:16px;display:block}
 #pb-play{width:36px;height:36px;background:var(--tx);color:#000}
 #pb-play:hover{background:#fff;transform:scale(1.04)}

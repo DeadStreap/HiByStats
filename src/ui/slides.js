@@ -30,6 +30,20 @@ function shuffle(arr) {
   return a;
 }
 
+/* Popular tracks for quiet slide backgrounds, minus the two hero tracks. */
+export function backgroundCandidates(st) {
+  if (!st || !Array.isArray(st.tracksByPlays) || !st.tracksByPlays.length) return [];
+  const topTrack = st.tracksByPlays[0];
+  const topAlbum = st.albums && st.albums[0];
+  const topAlbumTrack = topAlbum ? albumTopTrack(st, topAlbum) : null;
+  const featured = new Set();
+  if (topTrack) featured.add(normKey(topTrack.path));
+  if (topAlbumTrack) featured.add(normKey(topAlbumTrack.path));
+  const popular = st.tracksByPlays.slice(0, 20);
+  const candidates = popular.filter(x => !featured.has(normKey(x.path)));
+  return candidates.length ? candidates : popular;
+}
+
 export function buildSlides() {
   const st = curStats();
   const view = curView();
@@ -46,12 +60,7 @@ export function buildSlides() {
   const topTrack = st.tracksByPlays[0] || null;
   const topAlbum = st.albums[0] || null;
   const topAlbumTrack = topAlbum ? albumTopTrack(st, topAlbum) : null;
-  const featured = new Set();
-  if (topTrack) featured.add(normKey(topTrack.path));
-  if (topAlbumTrack) featured.add(normKey(topAlbumTrack.path));
-  const popular = st.tracksByPlays.slice(0, 20);
-  const candidates = popular.filter(x => !featured.has(normKey(x.path)));
-  const bgPool = shuffle(candidates.length ? candidates : popular);
+  const bgPool = shuffle(backgroundCandidates(st));
   let bgPos = 0;
   const nextBackground = () => {
     if (!bgPool.length) return null;

@@ -1,6 +1,6 @@
 import { state } from '../../state/store.js';
 import { curStats, curView, baseSnap } from '../../state/views.js';
-import { $, esc } from '../dom.js';
+import { $, esc, icon } from '../dom.js';
 import { card, deltaVsBase, rec, hbarRow } from '../components.js';
 import { fmtHours, fmtNum, fmtDur, fmtDate, plural, capWords } from '../../core/format.js';
 import { getCachedStats } from '../../services/snapshots/cache.js';
@@ -25,7 +25,7 @@ export function renderOverview() {
     html += '<div class="cmp-note">Сравнения с прошлым годом - на вкладке <b>«Сравнение»</b>. Чтобы зафиксировать текущие цифры, сохрани снимок на вкладке «Снимки».</div>';
   } else if (!state.settings.tipDismissed) {
     html += '<div class="cmp-note" id="snapshot-tip">Совет: сохрани <b>снимок</b> сегодняшней статистики (вкладка «Снимки») - через год сайт вычтет его из общих цифр и покажет, что было прослушано чисто за этот год.' +
-      '<button class="tip-close" id="tip-close" title="Скрыть совет" aria-label="Скрыть совет">✕</button></div>';
+      '<button class="tip-close" id="tip-close" title="Скрыть совет" aria-label="Скрыть совет">' + icon('close') + '</button></div>';
   }
 
   html += '<div class="cards">' +

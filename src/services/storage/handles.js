@@ -3,7 +3,6 @@ import { idbGet, idbPut, idbDelete } from './idb.js';
 
 export async function loadStoredHandles() {
   state.handles.playerRoot = await idbGet('handles', 'playerRoot');
-  state.handles.snapshotDir = await idbGet('handles', 'snapshotDir');
   return state.handles;
 }
 

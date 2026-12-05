@@ -47,7 +47,6 @@ export const state = {
   },
   handles: {
     playerRoot: null,
-    snapshotDir: null,
   },
   snapshotSystemAvailable: false,
   previewBlocked: false,

@@ -126,6 +126,7 @@ export async function saveSnapshot({ label, date }) {
     state.snapshotSystemAvailable = true;
   } catch (e) {
     meta = null;
+    state.snapshotSystemAvailable = false;
   }
 
   if (!meta) {
