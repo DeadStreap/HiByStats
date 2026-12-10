@@ -34,19 +34,28 @@ export async function loadDbBuffer(buffer, fname, { auto = true, preserveView = 
   return stats;
 }
 
+export function orderDbFiles(fileList) {
+  return [...fileList]
+    .filter(f => /\.(db|sqlite)$/i.test(f.name))
+    .sort((a, b) => (b.lastModified || 0) - (a.lastModified || 0));
+}
+
 export async function handleDbFiles(fileList) {
-  let first = true;
+  const files = orderDbFiles(fileList);
+  let currentChosen = false;
   let loaded = 0;
   let imported = 0;
+  let loadedName = '';
   const errors = [];
-  for (const f of fileList) {
-    if (!/\.(db|sqlite)$/i.test(f.name)) continue;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
     try {
       const buf = await f.arrayBuffer();
-      if (first) {
+      if (!currentChosen) {
         await loadDbBuffer(buf, f.name);
-        first = false;
+        currentChosen = true;
         loaded++;
+        loadedName = f.name;
       } else {
         const meta = await importSnapshotBuffer(buf, f.name, new Date(f.lastModified || Date.now()).toISOString());
         if (meta) imported++;
@@ -58,7 +67,7 @@ export async function handleDbFiles(fileList) {
   if (loaded && imported) {
     toast('Загружена текущая БД и добавлено снимков: <b>' + imported + '</b>');
   } else if (loaded) {
-    toast('Статистика загружена из <b>' + 'most_played.db' + '</b>');
+    toast('Статистика загружена из <b>' + loadedName + '</b>');
   } else if (imported) {
     toast('Добавлено снимков: <b>' + imported + '</b>');
   }

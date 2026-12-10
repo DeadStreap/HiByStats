@@ -40,8 +40,8 @@ export function matchEntry(trackPath) {
   if (hit) return hit;
   const comps = key.split('/');
   const idx = usbIndex();
-  if (comps.length >= 2) { hit = idx.bySuffix2.get(comps.slice(-2).join('/')); if (hit) return hit; }
   if (comps.length >= 3) { hit = idx.bySuffix3.get(comps.slice(-3).join('/')); if (hit) return hit; }
+  if (comps.length >= 2) { hit = idx.bySuffix2.get(comps.slice(-2).join('/')); if (hit) return hit; }
   const nm = comps[comps.length - 1];
   const list = idx.byName.get(nm);
   if (list && list.length === 1) return list[0];

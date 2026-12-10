@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { parseM4a } from '../src/core/metadata/m4a.js';
 import { parseFlac } from '../src/core/metadata/flac.js';
+import { parseMp3 } from '../src/core/metadata/mp3.js';
 
 function u32(n) {
   return new Uint8Array([(n >>> 24) & 0xff, (n >>> 16) & 0xff, (n >>> 8) & 0xff, n & 0xff]);
@@ -108,5 +109,70 @@ describe('parseFlac', () => {
     const info = await parseFlac(file, false);
     expect(info.durMs).toBe(10000);
     expect(info.tags.TITLE).toBe('Test song');
+  });
+});
+
+function syncsafe(n) {
+  return [(n >> 21) & 0x7f, (n >> 14) & 0x7f, (n >> 7) & 0x7f, n & 0x7f];
+}
+
+function mp3File(id3Size, audio) {
+  const tag = new Uint8Array(10 + id3Size);
+  tag.set([0x49, 0x44, 0x33, 0x04, 0x00, 0x00, ...syncsafe(id3Size)], 0);
+  const out = new Uint8Array(tag.length + audio.length);
+  out.set(tag, 0);
+  out.set(audio, tag.length);
+  return new File([out], 'test.mp3');
+}
+
+function frame(version, bitrateIndex, sampleRateIndex, channelMode = 0) {
+  const b1 = 0xe0 | (version << 3) | (1 << 1) | 1;
+  const b2 = (bitrateIndex << 4) | (sampleRateIndex << 2);
+  const b3 = channelMode << 6;
+  return [0xff, b1, b2, b3];
+}
+
+function cbrAudio() {
+  const audio = new Uint8Array(1024000);
+  audio.set(frame(3, 11, 0, 0)); // 192 kbps, 44.1 kHz, stereo
+  return audio;
+}
+
+function setXing(audio, offset, tag, frames) {
+  audio.set([...tag].map(c => c.charCodeAt(0)), offset);
+  const dv = new DataView(audio.buffer);
+  dv.setUint32(offset + 4, 1); // frames field present
+  dv.setUint32(offset + 8, frames);
+}
+
+describe('parseMp3', () => {
+  it('reads MPEG1 CBR duration without counting the ID3 tag', async () => {
+    const info = await parseMp3(mp3File(100000, cbrAudio()), false);
+    expect(info.durMs).toBeGreaterThanOrEqual(42660);
+    expect(info.durMs).toBeLessThanOrEqual(42675);
+  });
+
+  it('reads CBR duration when the file has no ID3 tag', async () => {
+    const info = await parseMp3(new File([cbrAudio()], 'no-tag.mp3'), false);
+    expect(info.durMs).toBeGreaterThanOrEqual(42660);
+    expect(info.durMs).toBeLessThanOrEqual(42675);
+  });
+
+  for (const tag of ['Xing', 'Info']) {
+    it(`finds a stereo MPEG1 ${tag} header`, async () => {
+      const audio = new Uint8Array(4096);
+      audio.set(frame(3, 1, 0, 0)); // 32 kbps, stereo
+      setXing(audio, 36, tag, 383); // 4-byte frame + 32-byte side info
+      const info = await parseMp3(mp3File(0, audio), false);
+      expect(info.durMs).toBe(10005);
+    });
+  }
+
+  it('uses 576 samples for an MPEG2 stereo Xing frame', async () => {
+    const audio = new Uint8Array(4096);
+    audio.set(frame(2, 8, 0, 0)); // 64 kbps, 22.05 kHz, stereo
+    setXing(audio, 21, 'Xing', 383); // 4-byte frame + 17-byte side info
+    const info = await parseMp3(mp3File(0, audio), false);
+    expect(info.durMs).toBe(10005);
   });
 });

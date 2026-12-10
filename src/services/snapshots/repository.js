@@ -157,9 +157,11 @@ export async function deleteSnapshot(id) {
   const snap = state.snapshots.find(s => s.id === id);
   if (!snap) return false;
   if (snap.source === 'system' || snap.fileName) {
-    try { await deleteSystemSnapshot(snap); } catch (e) {}
+    const ok = await deleteSystemSnapshot(snap);
+    if (!ok) throw new Error('Не удалось удалить файл снимка');
   } else {
-    await deleteIdbSnapshot(id);
+    const ok = await deleteIdbSnapshot(id);
+    if (!ok) throw new Error('Не удалось удалить снимок в браузере');
   }
   state.snapshots = state.snapshots.filter(s => s.id !== id);
   clearCachedStats(id);

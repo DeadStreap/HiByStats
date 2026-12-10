@@ -39,7 +39,8 @@ export async function enrichInBackground() {
         const f = await m.getFile();
         const info = await parseAudioMeta(f, false);
         if (token !== enrichToken) return;
-        if (info.durMs && Math.abs((info.durMs || 0) - (t.dur || 0)) > 1200) {
+        // end_time из БД - то, что реально играл плеер; теги только заполняют пропуски.
+        if (info.durMs && !t.dur) {
           t.realDur = info.durMs;
           changed++;
         }
@@ -72,7 +73,7 @@ export async function enrichInBackground() {
   appHooks.renderAll();
 }
 
-function rebuildLiveFromReal() {
+export function rebuildLiveFromReal() {
   const old = state.library.stats;
   if (!old) return;
   const meta = new Map();
@@ -84,7 +85,7 @@ function rebuildLiveFromReal() {
     });
   }
   const rows = old.tracks.map(t => {
-    const dur = t.realDur || t.dur;
+    const dur = t.dur || t.realDur;
     return [t.path, t.title, null, t.plays, 0, dur != null ? dur : -1];
   });
   const stats = aggregate(rows, AGG_COLS, { yearByPath: yearOverridesFromTracks(old.tracks) });

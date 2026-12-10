@@ -31,6 +31,18 @@ function sendJson(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
+// Same-origin only: a random website must not write/delete snapshots on localhost.
+export function originAllowed(req) {
+  const origin = req.headers && req.headers.origin;
+  if (!origin) return true; // curl or same-origin GET
+  if (origin === 'null') return false;
+  try {
+    return new URL(origin).host === (req.headers.host || '');
+  } catch (e) {
+    return false;
+  }
+}
+
 async function readBody(req) {
   const chunks = [];
   let size = 0;
@@ -183,6 +195,7 @@ export function snapshotApiPlugin() {
       return next();
     }
     if (url.pathname !== API && !url.pathname.startsWith(API + '/')) return next();
+    if (!originAllowed(req)) return sendJson(res, 403, { error: 'forbidden-origin' });
 
     try {
       if (url.pathname === API && req.method === 'GET') {
