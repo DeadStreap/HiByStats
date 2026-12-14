@@ -12,7 +12,7 @@ export function esc(s) {
 }
 
 const ICON_PATHS = {
-  play: '<path d="M8 5.1v13.8a.9.9 0 0 0 1.4.8l10.2-6.9a.9.9 0 0 0 0-1.6L9.4 4.3A.9.9 0 0 0 8 5.1Z"/>',
+  play: '<path d="M6.2 5.1v13.8a.9.9 0 0 0 1.4.8l10.2-6.9a.9.9 0 0 0 0-1.6L7.6 4.3A.9.9 0 0 0 6.2 5.1Z"/>',
   pause: '<path d="M7 4.5h3.4v15H7zM13.6 4.5H17v15h-3.4z"/>',
   prev: '<path d="M6 5h2.2v14H6zM18 5.6v12.8L8.8 12z"/>',
   next: '<path d="M16 5h2v14h-2zM6 5.6v12.8L15.2 12z"/>',
