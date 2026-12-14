@@ -35,7 +35,10 @@
   <header>
     <span class="brand">HiBy Итоги</span>
     <span id="usb-chip" class="chip" style="display:none"></span>
-    <select id="view-select" title="Какой срез статистики смотреть"></select>
+    <div class="view-menu" id="view-menu" style="display:none">
+      <button type="button" class="view-btn" id="view-btn" title="Какой срез статистики смотреть" aria-haspopup="listbox" aria-expanded="false"><span id="view-label"></span></button>
+      <div class="view-list" id="view-list" role="listbox"></div>
+    </div>
     <span class="spacer"></span>
     <button class="btn sm" id="btn-player-refresh" style="display:none" title="Перечитать БД и файлы подключённого плеера">Обновить</button>
     <button class="btn sm" id="btn-player-disconnect" style="display:none" title="Отключить плеер; статистика останется на экране">Отключить</button>

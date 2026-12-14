@@ -1,16 +1,26 @@
 import { state } from '../../state/store.js';
 import { curStats } from '../../state/views.js';
 import { $, $$, esc, covHolder, debounce, playBtnHtml } from '../dom.js';
-import { tbl, sortArrByKey, minibarTd, wireSort, filterBar, wireFilter, searchKey } from '../components.js';
+import { tbl, sortArrByKey, minibarTd, wireSort, filterBar, wireFilter, searchKey, linkArtist, linkAlbum } from '../components.js';
 import { fmtHours, fmtNum, fmtDur, plural, stripAlbumYear } from '../../core/format.js';
 import { buildAllArtists, buildArtistCatalog } from '../../core/catalog.js';
 import { LOOSE_ALBUM } from '../../core/paths.js';
 import { scheduleCovers } from '../../services/player/covers.js';
 import { registerQueue } from '../../services/player/audio.js';
+import { appHooks } from '../../app/hooks.js';
 
 function page() {
   if (!state.artistPage) state.artistPage = { artist: '', album: '', mode: 'grid' };
   return state.artistPage;
+}
+
+export function openArtist(artist, album) {
+  const p = page();
+  p.artist = artist || '';
+  p.album = album || '';
+  appHooks.openTab('artists');
+  renderArtistsTab();
+  scrollDashTop();
 }
 
 function scrollDashTop() {
@@ -146,7 +156,7 @@ function renderArtistsTable(pane, st) {
   ];
   const rows = arr.map(a => '<tr data-search="' + searchKey([a.artist, a.topTrack && a.topTrack.title]) + '">' +
     '<td><div class="cell-main">' + covHolder(a.topTrack ? a.topTrack.path : '', a.artist, 'cov sm') +
-    '<span class="tt">' + esc(a.artist) + '</span>' +
+    linkArtist(a.artist) +
     (a.unlistenedOnly ? ' <span class="badge">каталог</span>' : '') + '</div></td>' +
     '<td>' + fmtHours(a.ms) + '</td>' +
     '<td>' + fmtNum(a.plays) + '</td>' +
@@ -192,7 +202,9 @@ function renderArtistDetail(pane, st, catalog) {
     st.artists.find(a => String(a.artist).toLowerCase() === catalog.artist.toLowerCase());
   const top = statsArtist && statsArtist.topTrack ? statsArtist.topTrack : (catalog.listened[0] || catalog.unlistened[0]);
   const canPlay = state.player.files.size > 0;
-  if (canPlay && catalog.listened.length) registerQueue('artist-listened', catalog.listened);
+  const s = state.sort.artistTracks;
+  const listened = sortArrByKey(catalog.listened, s.key, s.dir);
+  if (canPlay && listened.length) registerQueue('artist-listened', listened);
 
   const albumCards = catalog.albums.map(al => {
     const cover = al.listened[0] || al.unlistened[0];
@@ -209,10 +221,10 @@ function renderArtistDetail(pane, st, catalog) {
   }).join('');
 
   const maxPlays = catalog.listened[0] ? catalog.listened[0].plays : 1;
-  const listenedRows = catalog.listened.slice(0, 300).map((t, i) => '<tr data-search="' + searchKey([t.title, t.album]) + '">' +
+  const listenedRows = listened.slice(0, 300).map((t, i) => '<tr data-search="' + searchKey([t.title, t.album]) + '">' +
     '<td><div class="cell-main">' + covHolder(t.path, t.title, 'cov sm') +
     '<span class="tt">' + esc(t.title) + '</span>' + (canPlay ? playBtn('artist-listened', i, t.path) : '') + '</div></td>' +
-    '<td>' + esc(albumLabel(t.album)) + '</td>' +
+    '<td>' + linkAlbum(t.artist, t.album, albumLabel(t.album)) + '</td>' +
     '<td>' + fmtNum(t.plays) + '×</td>' +
     '<td>' + fmtHours(t.ms) + '</td>' +
     minibarTd(t.plays / (maxPlays || 1)) + '</tr>');
@@ -220,7 +232,7 @@ function renderArtistDetail(pane, st, catalog) {
   const unlistenedRows = catalog.unlistened.slice(0, 300).map((t, i) => '<tr class="row-unlistened" data-search="' + searchKey([t.title, t.album]) + '">' +
     '<td><div class="cell-main">' + covHolder(t.path, t.title, 'cov sm') +
     '<span class="tt">' + esc(t.title) + '</span>' + (canPlay ? playBtn('artist-unlistened', i, t.path) : '') + '</div></td>' +
-    '<td>' + esc(albumLabel(t.album)) + '</td>' +
+    '<td>' + linkAlbum(t.artist, t.album, albumLabel(t.album)) + '</td>' +
     '<td><span class="badge dim">не слушал</span></td>' +
     '</tr>');
 
@@ -248,10 +260,10 @@ function renderArtistDetail(pane, st, catalog) {
     '<h3>Треки в ротации <span class="h3-count">' + fmtNum(catalog.listenedCount) + '</span></h3>' +
     (catalog.listened.length
       ? tbl('artistTracks', [
-        { t: 'Трек', w: 38 },
-        { t: 'Альбом', w: 24 },
-        { t: 'Повторы', w: 10 },
-        { t: 'Суммарно', w: 14 },
+        { t: 'Трек', w: 38, s: 'title' },
+        { t: 'Альбом', w: 24, s: 'album' },
+        { t: 'Повторы', w: 10, s: 'plays' },
+        { t: 'Суммарно', w: 14, s: 'ms' },
         { t: '', w: 14 },
       ], listenedRows) + (catalog.listened.length > 300 ? '<p class="mut">Показаны первые 300 из ' + fmtNum(catalog.listened.length) + '.</p>' : '')
       : '<p class="mut">Прослушанных треков пока нет.</p>') +
@@ -273,6 +285,7 @@ function renderArtistDetail(pane, st, catalog) {
     renderArtistsTab();
     scrollDashTop();
   };
+  wireSort('artistTracks', renderArtistsTab);
   $$('#tab-artists [data-album-open]').forEach(btn => {
     btn.onclick = () => {
       page().album = btn.dataset.albumOpen;
@@ -285,8 +298,10 @@ function renderArtistDetail(pane, st, catalog) {
 
 function renderAlbumDetail(pane, catalog, album) {
   const canPlay = state.player.files.size > 0;
-  const all = [...album.listened, ...album.unlistened].sort((a, b) =>
+  const pathOrder = [...album.listened, ...album.unlistened].sort((a, b) =>
     String(a.path).localeCompare(String(b.path), 'ru', { numeric: true }));
+  const s = state.sort.albumTracks;
+  const all = sortArrByKey(pathOrder, s.key, s.dir);
   if (canPlay && all.length) registerQueue('album-catalog', all);
 
   const cover = album.listened[0] || album.unlistened[0];
@@ -320,10 +335,10 @@ function renderAlbumDetail(pane, catalog, album) {
     '<h3>Треки альбома <span class="h3-count">' + fmtNum(all.length) + '</span></h3>' +
     (all.length
       ? tbl('albumTracks', [
-        { t: 'Трек', w: 48 },
-        { t: 'Прослуш.', w: 13 },
-        { t: 'Суммарно', w: 15 },
-        { t: 'Длина', w: 10 },
+        { t: 'Трек', w: 48, s: 'title' },
+        { t: 'Прослуш.', w: 13, s: 'plays' },
+        { t: 'Суммарно', w: 15, s: 'ms' },
+        { t: 'Длина', w: 10, s: 'dur' },
         { t: '', w: 14 },
       ], rows)
       : '<p class="mut">В этом альбоме не нашлось треков.</p>') +
@@ -335,5 +350,6 @@ function renderAlbumDetail(pane, catalog, album) {
     renderArtistsTab();
     scrollDashTop();
   };
+  wireSort('albumTracks', renderArtistsTab);
   scheduleCovers(all);
 }

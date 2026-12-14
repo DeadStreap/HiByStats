@@ -58,6 +58,12 @@ describe('aggregate', () => {
     expect(empty.totals.mostRepeated).toBeNull();
   });
 
+  it('keeps the real minute total for the hours slide', () => {
+    const st = aggregate([['Artist/Album (2020)/01 - Long.flac', 'Long', null, 1, 0, 3690000]], COLS);
+    expect(st.totals.minutes).toBe(62);
+    expect(Math.floor(st.totals.hours) * 60).toBe(60);
+  });
+
   it('prefers a tag year and falls back to the album folder year', () => {
     const tagged = aggregate([
       ['Artist/Album (1999)/01 - Tagged.flac', 'Tagged', null, 1, 0, 100000],

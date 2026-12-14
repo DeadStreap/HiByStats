@@ -18,6 +18,7 @@ import { wirePlayer } from '../services/player/audio.js';
 import { wirePreviewVisibility } from '../services/player/preview.js';
 import { renderAll, openMode, openTab, showWelcome } from '../ui/shell.js';
 import { nextSlide, closeSlides, toggleSlidePreview, renderSlide } from '../ui/slides.js';
+import { openArtist } from '../ui/dashboard/artists.js';
 import { appHooks } from './hooks.js';
 
 appHooks.scheduleCovers = scheduleCovers;
@@ -147,6 +148,8 @@ function wireSlides() {
     if (e.target.id === 'replay') { state.slideIdx = 0; renderSlide(0); }
     const tabLink = e.target.closest('[data-open-tab]');
     if (tabLink) openTab(tabLink.dataset.openTab);
+    const artistLink = e.target.closest('[data-artist-link]');
+    if (artistLink) openArtist(artistLink.dataset.artistLink, artistLink.dataset.albumLink || '');
   });
 
   document.addEventListener('keydown', (e) => {

@@ -1,7 +1,7 @@
 import { state } from '../../state/store.js';
 import { compareData } from '../../state/views.js';
 import { $, esc, covHolder } from '../dom.js';
-import { card, tbl, minibarTd, rankRow } from '../components.js';
+import { card, tbl, minibarTd, rankRow, linkArtist, linkAlbum } from '../components.js';
 import { fmtHours, fmtNum, fmtDate, stripAlbumYear } from '../../core/format.js';
 import { setBaseSnapshot } from '../../services/snapshots/repository.js';
 import { appHooks } from '../../app/hooks.js';
@@ -52,7 +52,7 @@ export function renderCompareTab() {
     { t: 'Рост', w: 14 },
     { t: '', w: 30 },
   ], grow.map(d => '<tr>' +
-    '<td><div class="cell-main"><span class="tt">' + esc(d.artist) + (d.newArtist ? ' <span class="chip ok" style="margin-left:6px">новый</span>' : '') + '</span></div></td>' +
+    '<td><div class="cell-main">' + linkArtist(d.artist) + (d.newArtist ? '<span class="chip ok">новый</span>' : '') + '</div></td>' +
     '<td>' + fmtHours(d.was) + '</td>' +
     '<td>' + fmtHours(d.ms) + '</td>' +
     '<td>' + (d.ms - d.was > 0 ? '+' : '') + fmtHours(d.ms - d.was) + '</td>' +
@@ -60,7 +60,7 @@ export function renderCompareTab() {
 
   if (newArtists.length) {
     html += '<h3>Новички периода</h3><div style="margin-top:6px">' + newArtists.slice(0, 6).map((d, i) => rankRow(
-      i + 1, esc(d.artist), fmtHours(d.ms), 1, covHolder('', d.artist, 'cov')
+      i + 1, linkArtist(d.artist), fmtHours(d.ms), 1, covHolder('', d.artist, 'cov')
     )).join('') + '</div>';
   }
 
@@ -70,7 +70,7 @@ export function renderCompareTab() {
     { t: 'Прослуш.', w: 14 },
     { t: 'Часы', w: 14 },
   ], topTracks.map(tr => '<tr>' +
-    '<td>' + esc(tr.title) + '</td><td>' + esc(tr.artist) + '</td><td>' + tr.plays + '×</td><td>' + fmtHours(tr.ms) + '</td></tr>'));
+    '<td>' + esc(tr.title) + '</td><td>' + linkArtist(tr.artist) + '</td><td>' + tr.plays + '×</td><td>' + fmtHours(tr.ms) + '</td></tr>'));
 
   if (albumsPeriod.length) {
     html += '<h3>Топ альбомов периода</h3>' + tbl('cmpA', [
@@ -79,7 +79,7 @@ export function renderCompareTab() {
       { t: 'Часы', w: 13 },
       { t: 'Прослуш.', w: 13 },
     ], albumsPeriod.map(al => '<tr>' +
-      '<td>' + esc(stripAlbumYear(al.album)) + '</td><td>' + esc(al.artist) + '</td><td>' + fmtHours(al.ms) + '</td><td>' + fmtNum(al.plays) + '</td></tr>'));
+      '<td>' + linkAlbum(al.artist, al.album, stripAlbumYear(al.album)) + '</td><td>' + linkArtist(al.artist) + '</td><td>' + fmtHours(al.ms) + '</td><td>' + fmtNum(al.plays) + '</td></tr>'));
   }
 
   if (brandNew.length) {
@@ -87,7 +87,7 @@ export function renderCompareTab() {
       { t: 'Трек', w: 34 },
       { t: 'Исполнитель', w: 22 },
       { t: 'Прослуш.', w: 14 },
-    ], brandNew.map(tr => '<tr><td>' + esc(tr.title) + '</td><td>' + esc(tr.artist) + '</td><td>' + tr.plays + '×</td></tr>'));
+    ], brandNew.map(tr => '<tr><td>' + esc(tr.title) + '</td><td>' + linkArtist(tr.artist) + '</td><td>' + tr.plays + '×</td></tr>'));
   }
 
   pane.innerHTML = html;

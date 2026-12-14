@@ -28,7 +28,12 @@ export function buildViews() {
 
   for (const s of state.snapshots.filter(s => !s.auto)) {
     const cached = getCachedStats(s.id);
-    if (cached) views.push({ key: 'snap:' + s.id, label: s.label + ' (снимок)', kind: 'snap', stats: cached });
+    views.push({
+      key: 'snap:' + s.id,
+      label: s.label,
+      kind: 'snap',
+      stats: cached || null,
+    });
   }
 
   const base = baseSnap();

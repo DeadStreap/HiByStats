@@ -55,3 +55,15 @@ header .brand{font-size:17px}
 .chip.warn{color:var(--orange);border-color:rgba(255,159,10,.4)}
 .chip.busy{color:var(--acc);border-color:rgba(10,132,255,.4)}
 .spacer{flex:1}
+/* ---------- period menu ---------- */
+.view-menu{position:relative}
+.view-btn{display:inline-flex;align-items:center;gap:10px;max-width:min(70vw,340px);background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:8px 13px;font-size:13px;cursor:pointer}
+.view-btn:hover{border-color:rgba(255,255,255,.2)}
+.view-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.view-btn::after{content:'';width:7px;height:7px;flex:none;border-right:1.5px solid var(--tx2);border-bottom:1.5px solid var(--tx2);transform:translateY(-2px) rotate(45deg);transition:transform .16s ease}
+.view-menu.open .view-btn::after{transform:translateY(2px) rotate(225deg)}
+.view-list{position:absolute;top:calc(100% + 8px);left:0;z-index:60;min-width:100%;width:max-content;max-width:min(92vw,420px);max-height:min(60vh,420px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.55);display:none}
+.view-menu.open .view-list{display:block}
+.view-item{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--tx2);padding:9px 12px;border-radius:9px;font-size:13px;line-height:1.35;cursor:pointer;white-space:normal}
+.view-item:hover{background:rgba(255,255,255,.07);color:var(--tx)}
+.view-item.on{background:rgba(255,255,255,.1);color:var(--tx);font-weight:600}

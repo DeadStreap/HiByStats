@@ -21,8 +21,9 @@ export function renderOverview() {
       '» (' + fmtDate(view.per.base.date) + ') - общие цифры плеера минус сохранённые. Полная статистика доступна в селекторе сверху.</div>';
   } else if (view.kind === 'snap') {
     html += '<div class="cmp-note"><b>Смотрится снимок</b> «' + esc(view.label) + '» - сохранённое состояние на его дату.</div>';
-  } else if (base) {
-    html += '<div class="cmp-note">Сравнения с прошлым годом - на вкладке <b>«Сравнение»</b>. Чтобы зафиксировать текущие цифры, сохрани снимок на вкладке «Снимки».</div>';
+  } else if (base && !state.settings.tipDismissed) {
+    html += '<div class="cmp-note" id="snapshot-tip">Сравнения с прошлым годом - на вкладке <b>«Сравнение»</b>. Чтобы зафиксировать текущие цифры, сохрани снимок на вкладке «Снимки».' +
+      '<button class="tip-close" id="tip-close" title="Скрыть подсказку" aria-label="Скрыть подсказку">' + icon('close') + '</button></div>';
   } else if (!state.settings.tipDismissed) {
     html += '<div class="cmp-note" id="snapshot-tip">Совет: сохрани <b>снимок</b> сегодняшней статистики (вкладка «Снимки») - через год сайт вычтет его из общих цифр и покажет, что было прослушано чисто за этот год.' +
       '<button class="tip-close" id="tip-close" title="Скрыть совет" aria-label="Скрыть совет">' + icon('close') + '</button></div>';
@@ -38,8 +39,8 @@ export function renderOverview() {
     '</div>';
 
   html += '<h3>Концентрация слушания</h3><div class="records">' +
-    rec('Исполнитель №1 - ' + esc(st.artists[0] ? st.artists[0].artist : '-'), Math.round(t.topShare * 100) + '% всего времени · ' + (st.artists[0] ? fmtHours(st.artists[0].ms) : '')) +
-    rec('Топ-10 треков', Math.round(t.top10Share * 100) + '% всех прослушиваний - «' + (t.mostRepeated ? esc(t.mostRepeated.title) : '-') + '» впереди') +
+    rec('Исполнитель №1 - ' + esc(st.artists[0] ? st.artists[0].artist : '-'), Math.round(t.topShare * 100) + '% всего времени · ' + (st.artists[0] ? fmtHours(st.artists[0].ms) : ''), st.artists[0] && st.artists[0].topTrack) +
+    rec('Топ-10 треков', Math.round(t.top10Share * 100) + '% всех прослушиваний - «' + (t.mostRepeated ? esc(t.mostRepeated.title) : '-') + '» впереди', t.mostRepeated) +
     rec('Топ-5 исполнителей', Math.round(t.top5ArtistShare * 100) + '% времени прослушивания') +
     rec('Средняя длина одного прослушивания', fmtDur(t.avgListenMs) + ' - столько в среднем играет трек за один раз') +
     '</div>';
@@ -61,12 +62,10 @@ export function renderOverview() {
   }
 
   html += '<h3>Рекорды</h3><div class="records">' +
-    rec('Самый длинный трек', t.longest ? '«' + esc(t.longest.title) + '» - ' + fmtDur(t.longest.dur) + ' (' + esc(t.longest.artist) + ')' : '-') +
-    rec('Самый старый релиз', t.oldest ? t.oldest.year + ' - «' + esc(t.oldest.title) + '» (' + esc(t.oldest.artist) + ')' : '-') +
-    rec('Самый повторяемый трек', t.mostRepeated ? '«' + esc(t.mostRepeated.title) + '» - ' + t.mostRepeated.plays + '× (' + esc(t.mostRepeated.artist) + ')' : '-') +
-    rec('Исполнители с одним треком', fmtNum(t.oneHitArtists.length) + ' ' + plural(t.oneHitArtists.length, 'исполнитель', 'исполнителя', 'исполнителей') + (t.oneHitArtists.length ? ' - например, ' + esc(t.oneHitArtists[0].artist) : '')) +
-    rec('Глубокие погружения', fmtNum(t.deepArtists.length) + ' ' + plural(t.deepArtists.length, 'исполнитель с 10+ треками', 'исполнителя с 10+ треками', 'исполнителей с 10+ треками') + (t.deepArtists.length ? ' - лидер: ' + esc(t.deepArtists[0].artist) + ' (' + t.deepArtists[0].tracks + ')' : '')) +
-    rec('Средний охват альбома', t.albums ? Math.round(st.albums.reduce((s, a) => s + a.tracks, 0) / t.albums) + ' треков на альбом в ротации' : '-') +
+    rec('Самый длинный трек', t.longest ? '«' + esc(t.longest.title) + '» - ' + fmtDur(t.longest.dur) + ' (' + esc(t.longest.artist) + ')' : '-', t.longest) +
+    rec('Самый старый релиз', t.oldest ? t.oldest.year + ' - «' + esc(t.oldest.title) + '» (' + esc(t.oldest.artist) + ')' : '-', t.oldest) +
+    rec('Самый повторяемый трек', t.mostRepeated ? '«' + esc(t.mostRepeated.title) + '» - ' + t.mostRepeated.plays + '× (' + esc(t.mostRepeated.artist) + ')' : '-', t.mostRepeated) +
+    rec('Глубокие погружения', fmtNum(t.deepArtists.length) + ' ' + plural(t.deepArtists.length, 'исполнитель с 10+ треками', 'исполнителя с 10+ треками', 'исполнителей с 10+ треками') + (t.deepArtists.length ? ' - лидер: ' + esc(t.deepArtists[0].artist) + ' (' + t.deepArtists[0].tracks + ')' : ''), t.deepArtists[0] && t.deepArtists[0].topTrack) +
     '</div>';
 
   html += '<h3>Характер слушания</h3><div class="persona">' + st.persona.map(p => '<div class="p">' + esc(p) + '</div>').join('') + '</div>';

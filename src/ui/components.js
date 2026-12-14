@@ -1,5 +1,5 @@
 import { state } from '../state/store.js';
-import { esc, $, $$, debounce } from './dom.js';
+import { esc, $, $$, debounce, covHolder } from './dom.js';
 import { fmtHours, fmtNum, plural } from '../core/format.js';
 
 export function hbarRow(label, valueText, frac) {
@@ -9,7 +9,8 @@ export function hbarRow(label, valueText, frac) {
 }
 
 export function card(v, label, deltaHtml) {
-  return '<div class="card"><div class="v">' + v + (deltaHtml || '') + '</div><div class="l">' + label + '</div></div>';
+  return '<div class="card"><div class="v">' + v + '</div>' +
+    '<div class="card-foot">' + (deltaHtml || '') + '<div class="l">' + label + '</div></div></div>';
 }
 
 export function deltaVsBase(cur, was, kind) {
@@ -22,8 +23,19 @@ export function deltaVsBase(cur, was, kind) {
   return '<span class="delta ' + cls + '">' + sign + val + ' за период</span>';
 }
 
-export function rec(label, value) {
-  return '<div class="rec"><div class="l">' + label + '</div><div class="v">' + value + '</div></div>';
+export function rec(label, value, track) {
+  return '<div class="rec">' +
+    (track ? covHolder(track.path, track.title || track.artist, 'cov sm') : '') +
+    '<div class="rec-body"><div class="l">' + label + '</div><div class="v">' + value + '</div></div></div>';
+}
+
+export function linkArtist(name) {
+  return '<button type="button" class="link" data-artist-link="' + esc(name) + '">' + esc(name) + '</button>';
+}
+
+export function linkAlbum(artist, album, label) {
+  return '<button type="button" class="link" data-artist-link="' + esc(artist) +
+    '" data-album-link="' + esc(album) + '">' + esc(label == null ? album : label) + '</button>';
 }
 
 export function rankRow(n, titleHtml, rightText, frac, holderHtml) {

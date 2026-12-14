@@ -1,10 +1,10 @@
 import { state } from '../state/store.js';
 import { curStats, curView } from '../state/views.js';
-import { esc, $, covHolder, icon, playBtnHtml } from './dom.js';
+import { esc, $, covHolder, icon } from './dom.js';
 import { hbarRow, rankRow, numcard } from './components.js';
 import { fmtNum, fmtHours, fmtDur, fmtDate, plural, stripAlbumYear, capWords } from '../core/format.js';
+import { comparisonFor } from '../core/comparisons.js';
 import { normKey } from '../core/paths.js';
-import { registerQueue } from '../services/player/audio.js';
 import { previewTrack, stopPreview, isPreviewEnabled, togglePreviewEnabled } from '../services/player/preview.js';
 import { saveSettings } from '../services/settings.js';
 import { appHooks } from '../app/hooks.js';
@@ -73,10 +73,12 @@ export function buildSlides() {
   push(
     '<div class="s-kicker">HiBy R1 · итоги</div>' +
     '<div class="s-hero">' + Math.floor(t.hours) + '<small> ч</small></div>' +
-    '<div class="s-sub">музыки наиграно на плеере · ' + esc(label) + '</div>' +
+    '<div class="s-sub">или ' + fmtNum(t.minutes) + ' ' + plural(t.minutes, 'минута', 'минуты', 'минут') + ' музыки наиграно на плеере · ' + esc(label) + '</div>' +
     '<div class="s-cta">нажми, чтобы листать →</div>'
   );
 
+  const cmp = comparisonFor(t.ms).map(c =>
+    esc(c.action) + ' «' + esc(c.title) + '» ' + fmtNum(c.count) + ' ' + plural(c.count, 'раз', 'раза', 'раз'));
   push(
     '<div class="s-kicker">Сколько это?</div>' +
     '<div class="numgrid">' +
@@ -84,7 +86,7 @@ export function buildSlides() {
     '<div class="numcard"><div class="v">' + fmtNum(t.tracks) + '</div><div class="l">разных треков</div></div>' +
     '<div class="numcard"><div class="v">' + fmtNum(t.artists) + '</div><div class="l">исполнителей</div></div>' +
     '</div>' +
-    '<div class="s-note">Это как ' + fmtNum(Math.round(t.hours * 60 / 3.5)) + ' поездок в метро - или ' + Math.round(t.hours / 24) + ' суток непрерывного слушания подряд.</div>'
+    '<div class="s-note">Это как ' + cmp.join(' - или ') + '.</div>'
   );
 
   const top = st.artists[0];
@@ -109,19 +111,11 @@ export function buildSlides() {
 
   const tt = topTrack;
   if (tt) {
-    const queue = st.tracksByPlays.slice(0, 50);
-    registerQueue('slides', queue);
-    const previewNote = state.player.files.size && isPreviewEnabled()
-      ? '<div class="s-preview-note">Трек звучит тихо фоном. Кнопка воспроизведения запускает его полностью.</div>'
-      : '';
     push(
       '<div class="s-kicker">Трек №1</div>' +
       covHolder(tt.path, tt.title, 's-cover') +
       '<div class="s-title">' + esc(tt.title) + '</div>' +
-      '<div class="s-track-actions">' +
-      '<div class="s-sub">' + esc(tt.artist) + ' · ' + tt.plays + '× · ' + fmtHours(tt.ms) + ' суммарно</div>' +
-      playBtnHtml('slides', 0, tt.path, true) +
-      '</div>' + previewNote,
+      '<div class="s-sub">' + esc(tt.artist) + ' · ' + tt.plays + '× · ' + fmtHours(tt.ms) + ' суммарно</div>',
       tt
     );
     push(
@@ -226,7 +220,7 @@ export function buildSlides() {
     (t.longest ? numcard(fmtDur(t.longest.dur), 'самый длинный трек - «' + esc(t.longest.title) + '»') : '') +
     (t.oldest ? numcard(String(t.oldest.year), 'самый старый релиз - «' + esc(t.oldest.title) + '»') : '') +
     (t.mostRepeated ? numcard(t.mostRepeated.plays + '×', 'самый повторяемый - «' + esc(t.mostRepeated.title) + '»') : '') +
-    numcard(fmtNum(t.oneHitArtists.length), plural(t.oneHitArtists.length, 'исполнитель с одним треком', 'исполнителя с одним треком', 'исполнителей с одним треком')) +
+    numcard(fmtNum(t.buckets[3].n), plural(t.buckets[3].n, 'трек-фаворит с 16+ прослушиваниями', 'трека-фаворита с 16+ прослушиваниями', 'треков-фаворитов с 16+ прослушиваниями')) +
     '</div>'
   );
 

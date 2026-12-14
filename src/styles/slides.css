@@ -67,8 +67,6 @@
 .play-holder{display:inline-flex;margin-left:10px}
 
 /* Top-track slide: meta and play button stay on one row. */
-.s-track-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:18px}
-.s-track-actions .s-sub{margin-top:0}
 .s-preview-note{color:var(--tx2);font-size:12.5px;margin-top:14px;line-height:1.5}
 
 /* Slides controls */

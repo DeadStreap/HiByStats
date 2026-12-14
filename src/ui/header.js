@@ -1,8 +1,9 @@
 import { state } from '../state/store.js';
-import { $ } from './dom.js';
+import { $, esc, toast } from './dom.js';
 import { fmtNum, plural } from '../core/format.js';
 import { baseSnap } from '../state/views.js';
 import { appHooks } from '../app/hooks.js';
+import { openSnapshot } from '../services/snapshots/repository.js';
 
 function chipInfo() {
   const p = state.player;
@@ -48,19 +49,20 @@ export function renderHeader() {
     chip.style.display = 'none';
   }
 
-  const sel = $('#view-select');
-  const views = state.views.filter(v => v.kind !== 'snap' || v.key === state.activeKey);
+  const menu = $('#view-menu');
+  const views = state.views;
   if (views.length > 1) {
-    sel.style.display = '';
-    sel.innerHTML = views.map(v => '<option value="' + v.key + '"' +
-      (v.key === state.activeKey ? ' selected' : '') + '>' + escapeOption(v.label) + '</option>').join('');
-    sel.onchange = () => {
-      state.activeKey = sel.value;
-      appHooks.renderAll();
-    };
+    menu.style.display = '';
+    const active = views.find(v => v.key === state.activeKey) || views[0];
+    $('#view-label').textContent = active.label + (active.kind === 'snap' ? ' (снимок)' : '');
+    $('#view-list').innerHTML = views.map(v =>
+      '<button type="button" class="view-item' + (v.key === state.activeKey ? ' on' : '') +
+      '" role="option" aria-selected="' + (v.key === state.activeKey) + '" data-view="' + esc(v.key) + '">' +
+      esc(v.label) + (v.kind === 'snap' ? ' (снимок)' : '') + '</button>').join('');
+    wireViewMenu();
   } else {
-    sel.style.display = 'none';
-    sel.innerHTML = '';
+    menu.style.display = 'none';
+    closeViewMenu();
   }
 
   const connected = !!state.player.files.size;
@@ -77,8 +79,51 @@ export function renderHeader() {
   if (compareBtn) compareBtn.style.display = baseSnap() ? '' : 'none';
 }
 
-function escapeOption(s) {
-  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  }[c]));
+function closeViewMenu() {
+  const menu = $('#view-menu');
+  const btn = $('#view-btn');
+  if (!menu || !btn) return;
+  menu.classList.remove('open');
+  btn.setAttribute('aria-expanded', 'false');
+}
+
+let viewMenuWired = false;
+
+function wireViewMenu() {
+  if (viewMenuWired) return;
+  viewMenuWired = true;
+  const btn = $('#view-btn');
+  const list = $('#view-list');
+  if (!btn || !list) return;
+  btn.onclick = () => {
+    const open = !$('#view-menu').classList.contains('open');
+    $('#view-menu').classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+  list.onclick = async (e) => {
+    const item = e.target.closest('[data-view]');
+    if (!item) return;
+    closeViewMenu();
+    if (item.dataset.view === state.activeKey) return;
+    const view = state.views.find(v => v.key === item.dataset.view);
+    if (!view) return;
+    if (view.kind === 'snap' && !view.stats) {
+      item.disabled = true;
+      try {
+        await openSnapshot(view.key.slice(5));
+      } catch (err) {
+        toast('Не удалось открыть снимок: ' + (err.message || err.name));
+        return;
+      }
+    } else {
+      state.activeKey = view.key;
+    }
+    appHooks.renderAll();
+  };
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#view-menu')) closeViewMenu();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeViewMenu();
+  });
 }

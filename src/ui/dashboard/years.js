@@ -1,7 +1,7 @@
 import { state } from '../../state/store.js';
 import { curStats } from '../../state/views.js';
-import { $, esc } from '../dom.js';
-import { tbl, sortArrByKey, hbarRow, wireSort } from '../components.js';
+import { $ } from '../dom.js';
+import { tbl, sortArrByKey, hbarRow, wireSort, linkArtist, linkAlbum } from '../components.js';
 import { fmtHours, fmtNum, stripAlbumYear } from '../../core/format.js';
 
 function yearList(st) {
@@ -56,8 +56,8 @@ export function renderYearsTab() {
     .slice(0, 80)
     .map(al => '<tr>' +
       '<td>' + al.year + '</td>' +
-      '<td>' + esc(stripAlbumYear(al.album)) + '</td>' +
-      '<td>' + esc(al.artist) + '</td>' +
+      '<td>' + linkAlbum(al.artist, al.album, stripAlbumYear(al.album)) + '</td>' +
+      '<td>' + linkArtist(al.artist) + '</td>' +
       '<td>' + fmtHours(al.ms) + '</td>' +
       '<td>' + fmtNum(al.plays) + '</td>' +
       '<td>' + al.tracks + '</td></tr>');

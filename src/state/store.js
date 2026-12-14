@@ -37,6 +37,8 @@ export const state = {
     tracks: { key: 'plays', dir: -1 },
     years: { key: 'year', dir: 1 },
     yearsA: { key: 'year', dir: 1 },
+    artistTracks: { key: 'plays', dir: -1 },
+    albumTracks: { key: 'plays', dir: -1 },
   },
   filters: { artists: '', albums: '', tracks: '' },
   settings: {

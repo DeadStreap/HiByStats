@@ -1,7 +1,7 @@
 import { state } from '../../state/store.js';
 import { curStats } from '../../state/views.js';
-import { $, esc } from '../dom.js';
-import { tbl, sortArrByKey, minibarTd, wireSort, filterBar, wireFilter, searchKey } from '../components.js';
+import { $ } from '../dom.js';
+import { tbl, sortArrByKey, minibarTd, wireSort, filterBar, wireFilter, searchKey, linkArtist, linkAlbum } from '../components.js';
 import { fmtHours, fmtNum, stripAlbumYear } from '../../core/format.js';
 import { scheduleCovers } from '../../services/player/covers.js';
 
@@ -21,8 +21,8 @@ export function renderAlbumsTab() {
     { t: '', w: 21 },
   ];
   const rows = arr.map(al => '<tr data-search="' + searchKey([stripAlbumYear(al.album), al.artist, al.year]) + '">' +
-    '<td><div class="cell-main">' + esc(stripAlbumYear(al.album)) + '</div></td>' +
-    '<td>' + esc(al.artist) + '</td>' +
+    '<td><div class="cell-main">' + linkAlbum(al.artist, al.album, stripAlbumYear(al.album)) + '</div></td>' +
+    '<td>' + linkArtist(al.artist) + '</td>' +
     '<td>' + (al.year || '-') + '</td>' +
     '<td>' + fmtHours(al.ms) + '</td>' +
     '<td>' + fmtNum(al.plays) + '</td>' +

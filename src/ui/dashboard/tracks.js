@@ -1,7 +1,7 @@
 import { state } from '../../state/store.js';
 import { curStats } from '../../state/views.js';
 import { $, esc, covHolder, playBtnHtml } from '../dom.js';
-import { tbl, sortArrByKey, minibarTd, wireSort, filterBar, wireFilter, searchKey } from '../components.js';
+import { tbl, sortArrByKey, minibarTd, wireSort, filterBar, wireFilter, searchKey, linkArtist } from '../components.js';
 import { fmtHours, fmtDur } from '../../core/format.js';
 import { registerQueue } from '../../services/player/audio.js';
 import { scheduleCovers } from '../../services/player/covers.js';
@@ -28,7 +28,7 @@ export function renderTracksTab() {
     '<span class="tt">' + esc(tr.title) + '</span>' +
     (canPlay ? '<span class="play-holder">' + playBtnHtml('tracks', i, tr.path) + '</span>' : '') +
     '</div></td>' +
-    '<td>' + esc(tr.artist) + '</td>' +
+    '<td>' + linkArtist(tr.artist) + '</td>' +
     '<td>' + tr.plays + '×</td>' +
     '<td>' + fmtDur(tr.dur || tr.realDur) + '</td>' +
     '<td>' + fmtHours(tr.ms) + '</td>' +
